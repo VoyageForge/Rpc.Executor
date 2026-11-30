@@ -91,7 +91,7 @@ namespace VoyageForge.Rpc.CodeGen
                 Require(ValidateMethod(method, out var args, out var token, out var result, out _, out var error), method.Name + ": " + error);
                 string wire = Attribute(method, RpcMethodAttr)?.ConstructorArguments.FirstOrDefault().Value as string;
                 if (string.IsNullOrWhiteSpace(wire)) wire = method.Name;
-                ulong number = Hash(CanonicalKey(name, wire, args));
+                ulong number = Hash(CanonicalKey(name, wire, args, method.ReturnType));
                 Require(calls.All(c => c.Number != number), "Duplicate MethodId: " + wire);
                 calls.Add(new Call { Method = method, Args = args, Token = token, Result = result, WireName = wire, Number = number });
             }
@@ -134,6 +134,11 @@ namespace VoyageForge.Rpc.CodeGen
             Require(Derives(owner, ControllerBase) && !owner.IsAbstract, "Expected concrete RpcControllerBase.");
             var calls = Calls(owner, true);
             EmitDtos(calls, false);
+            bool MainThread(Call call) =>
+                Marked(Attribute(owner, RpcControllerAttr)) || Marked(Attribute(call.Method, RpcMethodAttr));
+            static bool Marked(AttributeData? attribute) =>
+                attribute?.NamedArguments.Any(arg => arg.Key == "RunOnMainThread" && arg.Value.Value is true) == true;
+
             string self = Id(owner.Name);
             string protocol = Attribute(owner, RpcControllerAttr)?.ConstructorArguments.FirstOrDefault().Value as string;
             if (string.IsNullOrWhiteSpace(protocol)) protocol = Regex.Replace(owner.Name, "Controller$", "");
@@ -147,19 +152,26 @@ namespace VoyageForge.Rpc.CodeGen
                 Line($"{route}.ControllerName = {Lit(protocol)};");
                 Line($"{route}.MethodName = {Lit(c.WireName)};");
                 Line($"{route}.Signature = {Lit(Signature(c.Args))};");
-                Line($"{route}.Handler = (session, packet, ct) => session.Local<{self}>().{c.Dispatch}(packet, ct);");
+                if (MainThread(c)) Line($"{route}.PrepareMainThreadCall = {c.Dispatch};");
+                else Line($"{route}.Handler = (session, packet, ct) => session.Local<{self}>().{c.Dispatch}(packet, ct);");
                 Line($"registry.Register({route});");
             }
             Line("}");
             foreach (var c in calls)
             {
-                Line($"private async global::System.Threading.Tasks.Task<byte[]> {c.Dispatch}({Transport}Request<global::System.ReadOnlyMemory<byte>> packet, global::System.Threading.CancellationToken ct) {{");
+                bool queued = MainThread(c);
+                if (queued)
+                    Line($"private static global::System.Func<global::System.Threading.Tasks.Task<byte[]>> {c.Dispatch}({Transport}Session session, {Transport}Request<global::System.ReadOnlyMemory<byte>> packet, global::System.Threading.CancellationToken ct) {{");
+                else Line($"private async global::System.Threading.Tasks.Task<byte[]> {c.Dispatch}({Transport}Request<global::System.ReadOnlyMemory<byte>> packet, global::System.Threading.CancellationToken ct) {{");
                 if (c.Args.Count > 0)
                     Line($"var args = global::MemoryPack.MemoryPackSerializer.Deserialize<{c.Dto}>(packet.Data.Span);");
                 var args = c.Args.Select(a => "args." + Id(a.Name)).ToList();
                 if (c.Token != null) args.Add("ct");
-                Line($"{(c.Result == null ? "" : "var result = ")}await this.{Id(c.Method.Name)}({string.Join(", ", args)}).ConfigureAwait(false);");
+                if (queued) Line("return async () => {");
+                string controller = queued ? $"session.Local<{self}>()" : "this";
+                Line($"{(c.Result == null ? "" : "var result = ")}await {controller}.{Id(c.Method.Name)}({string.Join(", ", args)}).ConfigureAwait(false);");
                 Line(c.Result == null ? "return global::System.Array.Empty<byte>();" : "return global::MemoryPack.MemoryPackSerializer.Serialize(result);");
+                if (queued) Line("};");
                 Line("}");
             }
         }

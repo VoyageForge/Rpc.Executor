@@ -66,7 +66,7 @@ string result = await session.Remote<ISessionApi>().LoginAsync(userId, token, ct
 - 调用侧 DTO 随接口定义，接收侧 DTO 嵌套在 Controller 中，属性顺序与业务参数一致。
 - 0 个业务参数使用空 Payload；有参数时在所属类型中生成 DTO，并在同一轮编译中调用 MemoryPack 生成序列化实现。
 
-MethodId 使用 FNV-1a 64，协议 Key 包含版本、Controller 名称、方法名和按声明顺序排列的业务参数类型规范名。不要仅通过更改方法参数顺序来做无兼容升级；协议变更应按应用版本策略管理。
+MethodId 使用 FNV-1a 64，v3 协议 Key 依次包含版本、Controller 名称、方法名、按顺序排列的业务参数类型以及方法声明的完整返回类型。生成器从 Roslyn 方法符号读取返回类型并使用与参数相同的规范化规则，例如 `Task<string>` 记为 `global::System.Threading.Tasks.Task<string>`。升级后两端都需要使用新生成器重新编译。不要仅通过更改方法参数顺序来做无兼容升级；协议变更应按应用版本策略管理。
 
 ## Session 与权限
 

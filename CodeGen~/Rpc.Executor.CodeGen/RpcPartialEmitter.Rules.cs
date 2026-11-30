@@ -66,8 +66,9 @@ namespace VoyageForge.Rpc.CodeGen
         private static string MethodIdentity(IMethodSymbol method) => method.Name + "(" +
             string.Join(",", method.Parameters.Select(p => p.Type.ToDisplayString(ProtocolFqn))) + ")->" + method.ReturnType.ToDisplayString(ProtocolFqn);
         private static string Signature(List<IParameterSymbol> args) => "(" + string.Join(", ", args.Select(a => a.Type.ToDisplayString(ProtocolFqn))) + ")";
-        private static string CanonicalKey(string name, string method, List<IParameterSymbol> args) =>
-            "v2\u001F" + name + "\u001F" + method + "\u001F" + string.Join("\u001E", args.Select(a => a.Type.ToDisplayString(ProtocolFqn)));
+        private static string CanonicalKey(string name, string method, List<IParameterSymbol> args, ITypeSymbol returnType) =>
+            "v3\u001F" + name + "\u001F" + method + "\u001F" + string.Join("\u001E", args.Select(a => a.Type.ToDisplayString(ProtocolFqn))) +
+            "\u001F" + returnType.ToDisplayString(ProtocolFqn);
         private static ulong Hash(string value)
         {
             const ulong offset = 14695981039346656037UL, prime = 1099511628211UL;

@@ -3,12 +3,19 @@ using System.Collections.Concurrent;
 
 namespace VoyageForge.Rpc.Executor
 {
-    /// <summary>本地执行器可以注册和取得的 Controller 基类。</summary>
+    /// <summary>
+    /// 本地执行器可以注册和取得的 Controller 基类。
+    /// 它只标记“可被执行器创建”，不包含任何生命周期或会话状态。
+    /// </summary>
     public abstract class ControllerBase { }
 
     /// <summary>按具体 Controller 类型保存工厂，每次请求实例时调用对应工厂。</summary>
     public sealed class LocalExecutor
     {
+        /// <summary>
+        /// Controller 类型 → 创建工厂。使用并发字典，允许在初始化阶段被多个程序集并发登记；
+        /// 每个类型只允许登记一次，避免实例来源不确定。
+        /// </summary>
         private readonly ConcurrentDictionary<Type, Func<ControllerBase>> _factories =
             new ConcurrentDictionary<Type, Func<ControllerBase>>();
 

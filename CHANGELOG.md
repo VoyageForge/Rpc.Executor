@@ -1,5 +1,10 @@
 # Changelog
 
+## 未发布
+
+- 生成的代理与 Controller 路由按 MethodId v3 计算编号，方法声明的完整返回类型参与哈希。
+- 生成器读取接收端 Controller 和方法的 `RunOnMainThread` 标记，生成强类型参数解码和主线程调用委托。
+
 ## 0.5.0
 
 - 明确 LocalExecutor 的工厂调用时机，以及双向 RPC 示例对 Transport 的依赖。
