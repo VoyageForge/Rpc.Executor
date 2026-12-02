@@ -7,10 +7,12 @@ namespace VoyageForge.Rpc.Executor
     /// 本地执行器可以注册和取得的 Controller 基类。
     /// 它只标记“可被执行器创建”，不包含任何生命周期或会话状态。
     /// </summary>
-    public abstract class ControllerBase { }
+    public abstract class ControllerBase
+    {
+    }
 
     /// <summary>按具体 Controller 类型保存工厂，每次请求实例时调用对应工厂。</summary>
-    public sealed class LocalExecutor
+    public  class LocalExecutor
     {
         /// <summary>
         /// Controller 类型 → 创建工厂。使用并发字典，允许在初始化阶段被多个程序集并发登记；
@@ -32,7 +34,9 @@ namespace VoyageForge.Rpc.Executor
         {
             if (!_factories.TryGetValue(typeof(T), out var factory))
                 throw new InvalidOperationException("Unregistered controller: " + typeof(T));
-            return (T)(factory() ?? throw new InvalidOperationException("Controller factory returned null: " + typeof(T)));
+            return (T)(factory() ??
+                       throw new InvalidOperationException("Controller factory returned null: " + typeof(T)));
         }
     }
+    
 }
