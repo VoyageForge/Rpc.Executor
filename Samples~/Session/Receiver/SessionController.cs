@@ -1,16 +1,15 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using VoyageForge.Rpc.Samples.Contracts;
 using VoyageForge.Rpc.Transport;
 
 namespace VoyageForge.Rpc.Samples.Receiver
 {
-    /// <summary>被调用方只声明本地 Controller，不引用调用方的 ISessionApi。</summary>
-    [RpcController("Session")]
-    public partial class SessionController : RpcControllerBase
+    /// <summary>被调用方实现共享的 ISessionApi，由生成器登记接口方法。</summary>
+    public partial class SessionController : RpcControllerBase, ISessionApi
     {
         /// <summary>方法名、参数类型及顺序与远端契约对应；参数名称可以不同。</summary>
-        [RpcMethod]
         public Task<string> WhoAmIAsync()
         {
             if (Session.Blackboard.TryGetValue("User", out object user) && user is string account)
@@ -18,7 +17,6 @@ namespace VoyageForge.Rpc.Samples.Receiver
             throw new InvalidOperationException("请先登录。");
         }
 
-        [RpcMethod]
         public Task<string> LoginAsync(string account, string credential, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();

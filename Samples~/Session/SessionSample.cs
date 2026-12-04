@@ -19,7 +19,7 @@ namespace VoyageForge.Rpc.Samples
     {
         public static GameSession CreateSession(TcpClient connectedClient)
         {
-            var session = GameSession.Create();
+            var session = new GameSession();
             session.Blackboard["Authenticate"] = new Func<string, string, bool>(
                 (userId, token) => !string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(token));
             session.Attach(connectedClient);

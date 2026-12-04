@@ -1,9 +1,8 @@
 # Changelog
 
-## 未发布
+## 0.6.0
 
-- 生成的代理与 Controller 路由按 MethodId v3 计算编号，方法声明的完整返回类型参与哈希。
-- 生成器读取接收端 Controller 和方法的 `RunOnMainThread` 标记，生成强类型参数解码和主线程调用委托。
+- Session 示例改用公开构造函数和显式 Attach，与 Rpc.Transport 0.6.0 配套。RPC 代理、MethodId 与主线程路由由 Transport 的生成器提供。
 
 ## 0.5.0
 

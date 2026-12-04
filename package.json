@@ -1,6 +1,6 @@
 {
   "name": "com.voyageforge.rpc-executor",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "displayName": "VoyageForge RPC Executor",
   "description": "本地 Controller 工厂注册与执行，供 Console 和 Transport 使用。",
   "unity": "2022.3",

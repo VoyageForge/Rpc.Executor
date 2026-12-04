@@ -5,9 +5,9 @@ using VoyageForge.Rpc.Transport;
 namespace VoyageForge.Rpc.Samples.Contracts
 {
     /// <summary>
-    /// 调用方持有的协议声明；被调用方不需要引用此接口。
+    /// 双方共享的协议声明；接收端的 SessionController 实现此接口。
     /// </summary>
-    [RpcContract("Session")]
+    [RpcInterface("Session")]
     public partial interface ISessionApi
     {
         Task<string> WhoAmIAsync();
