@@ -1,0 +1,5 @@
+{
+  "name": "VoyageForge.Rpc.Executor.Samples",
+  "references": ["VoyageForge.Rpc.Executor"],
+  "autoReferenced": false
+}

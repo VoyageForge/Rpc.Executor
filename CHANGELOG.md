@@ -1,5 +1,9 @@
 # Changelog
 
+## 未发布
+
+- 新增独立的 LocalExecutor 示例，支持 Unity 和 .NET 10。原网络会话示例随 Transport 的双向会话示例提供。
+
 ## 0.6.0
 
 - Session 示例改用公开构造函数和显式 Attach，与 Rpc.Transport 0.6.0 配套。RPC 代理、MethodId 与主线程路由由 Transport 的生成器提供。

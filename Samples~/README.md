@@ -1,7 +1,5 @@
-# Rpc.Executor Samples
+# 本地执行器示例
 
-| 示例 | 内容 |
-|---|---|
-| `Session` | Session API 契约、自动生成远程代理、实现共享接口的本地 Controller、MemoryPack DTO 和 Blackboard |
+导入「本地 Controller 调用」后，在任意场景点击 Play。Console 会输出 `LocalExecutor → 你好，VoyageForge`。
 
-建议将调用方契约与被调用方 Controller 放在不同程序集；示例为了便于一次性查看装配过程放在同一个 Sample 程序集中。
+从 [LocalExecutorSample.cs](LocalExecutor/LocalExecutorSample.cs) 开始读。先为 GreetingController 注册工厂，再用 Local 取得实例并直接调用 Greet。整个过程只依赖 Executor。

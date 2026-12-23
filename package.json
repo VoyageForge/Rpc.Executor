@@ -9,9 +9,9 @@
   },
   "samples": [
     {
-      "displayName": "Session 双向 RPC",
-      "description": "演示 Session、RpcApi、生成代理、独立 Controller 和 Blackboard。",
-      "path": "Samples~/Session"
+      "displayName": "本地 Controller 调用",
+      "description": "注册 Controller 并在本地调用方法。导入后点击 Play 查看结果，无需联网。",
+      "path": "Samples~/LocalExecutor"
     }
   ],
   "dependencies": {}

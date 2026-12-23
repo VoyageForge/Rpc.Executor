@@ -8,7 +8,7 @@ Unity 2022.3 本地 Controller 执行包：`com.voyageforge.rpc-executor`。
 
 ## 本地执行核心
 
-`VoyageForge.Rpc.Executor` 运行时程序集可独立使用。业务 Controller 继承 ControllerBase；注册工厂后，`executor.Local<MyController>()` 返回工厂创建的实例。RPC 相关基类和特性位于 VoyageForge.Rpc.Transport。下述 Session 示例需同时安装 Transport。
+`VoyageForge.Rpc.Executor` 运行时程序集可独立使用。业务 Controller 继承 ControllerBase；注册工厂后，`executor.Local<MyController>()` 返回工厂创建的实例。RPC 相关基类和特性位于 VoyageForge.Rpc.Transport。
 
 在 0.6.0 中，Console 和 Transport 分别依赖 Executor。每次调用 `Local<T>()` 都会执行对应的工厂。若要共享状态，可让工厂返回同一个实例。
 
@@ -18,6 +18,8 @@ executor.Register(() => new MyController());
 MyController controller = executor.Local<MyController>();
 ```
 
-## Samples
+## 运行示例
 
-`Samples~/Session` 演示调用方契约、Session API 注入、本地 Controller、DTO 自动生成和 Blackboard。Caller 和 Receiver 可分属不同程序集，两者都引用定义接口的共享程序集。
+Unity 中从 Package Manager 导入「本地 Controller 调用」，点击 Play。也可以在仓库根目录执行 `dotnet run --project DotNet~/LocalExecutor`。两种方式共用 [LocalExecutorSample.cs](Samples~/LocalExecutor/LocalExecutorSample.cs)，输出 `你好，VoyageForge`。
+
+本示例只依赖 Executor。原来的网络 Session 示例移到了 Transport 的 `Samples~/BidirectionalSession/DirectAttach`。如果已经把旧版示例导入 Assets，请先备份自行修改的内容，再移除旧副本，避免重复定义。
