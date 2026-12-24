@@ -1,8 +1,9 @@
 # Changelog
 
-## 未发布
+## 0.7.0
 
-- 新增独立的 LocalExecutor 示例，支持 Unity 和 .NET 10。原网络会话示例随 Transport 的双向会话示例提供。
+- 新增面向 .NET Standard 2.1 的独立工程，C# 项目可通过 `ProjectReference` 直接引用与 Unity 共用的执行器源码。
+- 新增 `LocalExecutor` 本地调用示例，支持 Unity 和 .NET 10。原网络会话示例移至 Rpc.Transport 0.8.0 的 `Samples~/BidirectionalSession/DirectAttach`。
 
 ## 0.6.0
 
